@@ -22,8 +22,18 @@ const GROUPS: { label: Localized; items: (string | Localized)[] }[] = [
         items: ["Spring", "MongoDB", "Apache Solr", "Git"],
     },
     {
-        label: { en: "Others", es: "Otros" },
-        items: ["AWS", "Terraform", "Kafka", "PyTorch", "TensorFlow", "Keras"],
+        label: { en: "AI", es: "IA" },
+        items: [
+            { en: "LLM APIs (OpenAI, Anthropic)", es: "APIs de LLM (OpenAI, Anthropic)" },
+            { en: "Self-hosted models", es: "Modelos locales" },
+            "PyTorch",
+            "TensorFlow",
+            "Keras",
+        ],
+    },
+    {
+        label: { en: "Cloud & infrastructure", es: "Nube e infraestructura" },
+        items: ["Google Cloud", "Kubernetes", "AWS", "Terraform", "Kafka"],
     },
     {
         label: { en: "Ways of working", es: "Formas de trabajar" },
