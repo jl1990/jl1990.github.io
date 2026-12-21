@@ -25,3 +25,13 @@ bun.*
 .idea/
 
 package-lock.json
+# agent config / local settings
+.claude/
+.codex/
+.cursor/
+.gemini/
+.windsurf/
+.continue/
+.aider*
+*.local.json
+*.local.*
