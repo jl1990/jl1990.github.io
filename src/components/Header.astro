@@ -1,169 +1,203 @@
 ---
-import { EMAIL } from "@/constants"
+import Moon from "@/components/icons/Moon.astro"
+import Sun from "@/components/icons/Sun.astro"
+import { LOCALES, homePath, toLocale, type Localized } from "@/i18n"
 
-const navItems = [
-    { title: "Experience", sectionId: "experience", url: "/#experience" },
-    { title: "Skills", sectionId: "skills", url: "/#skills" },
-    { title: "Education", sectionId: "education", url: "/#education" },
-    { title: "About", sectionId: "about-me", url: "/#about-me" },
-    { title: "Contact", url: "mailto:" + EMAIL },
+interface Props {
+    /** Whether the current page exists in every locale. */
+    translated?: boolean
+}
+
+const { translated = false } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+
+const navItems: { title: Localized; sectionId: string }[] = [
+    { title: { en: "Experience", es: "Experiencia" }, sectionId: "experience" },
+    { title: { en: "Open source", es: "Open source" }, sectionId: "open-source" },
+    { title: { en: "Skills", es: "Habilidades" }, sectionId: "skills" },
+    { title: { en: "Education", es: "Formación" }, sectionId: "education" },
+    { title: { en: "About", es: "Sobre mí" }, sectionId: "about-me" },
 ]
+
+const LANGUAGE_NAMES: Localized = { en: "English", es: "Español" }
+
+const t = {
+    primaryNav: { en: "Primary", es: "Principal" },
+    language: { en: "Language", es: "Idioma" },
+    toDark: { en: "Switch to dark theme", es: "Cambiar a tema oscuro" },
+    toLight: { en: "Switch to light theme", es: "Cambiar a tema claro" },
+} satisfies Record<string, Localized>
 ---
 
-<header class="fixed top-0 z-10 flex justify-center w-full mx-auto mt-2 px-2">
-    <nav
-        aria-label="Primary"
-        data-nav
-        class="nav-scroll flex max-w-full overflow-x-auto px-2 sm:px-3 gap-0.5 sm:gap-1 text-xs sm:text-sm font-medium rounded-full text-gray-200 items-center transition-[background-color,box-shadow,backdrop-filter] duration-200"
-    >
-        {
-            navItems.map((link) => (
-                <a
-                    class="relative whitespace-nowrap px-2 py-2 transition hover:text-blue-500 rounded-full focus:outline-none focus-visible:ring focus-visible:ring-yellow-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-                    data-section={link.sectionId}
-                    href={link.url}
-                >
-                    {link.title}
-                </a>
-            ))
-        }
-    </nav>
+<header
+    data-header
+    class="sticky top-0 z-10 border-b border-transparent bg-bg/85 backdrop-blur-md transition-[border-color] duration-200 data-scrolled:border-line"
+>
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 px-5 sm:px-8">
+        <a href={homePath(locale)} class="py-4 text-sm font-semibold tracking-tight hover:text-accent">
+            Juan Luis Carrasco
+        </a>
+
+        <nav
+            aria-label={t.primaryNav[locale]}
+            data-nav
+            class="nav-scroll order-3 -mx-2 flex w-full gap-1 overflow-x-auto pb-2 text-sm text-muted md:order-0 md:mx-0 md:ml-auto md:w-auto md:pb-0"
+        >
+            {
+                navItems.map((item) => (
+                    <a
+                        class="whitespace-nowrap px-2 py-1.5 transition-colors hover:text-ink aria-[current]:text-ink aria-[current]:underline aria-[current]:decoration-accent aria-[current]:decoration-2 aria-[current]:underline-offset-8"
+                        data-section={item.sectionId}
+                        href={homePath(locale, item.sectionId)}
+                    >
+                        {item.title[locale]}
+                    </a>
+                ))
+            }
+        </nav>
+
+        <div class="ml-auto flex items-center gap-4 md:ml-0">
+            <ul aria-label={t.language[locale]} class="flex items-center font-mono text-xs uppercase tracking-wider">
+                {
+                    LOCALES.map((code, index) => (
+                        <li class="flex items-center">
+                            {index > 0 && <span aria-hidden="true" class="px-1 text-line">/</span>}
+                            <a
+                                href={homePath(code)}
+                                hreflang={code}
+                                lang={code}
+                                aria-label={LANGUAGE_NAMES[code]}
+                                aria-current={translated && code === locale ? "true" : undefined}
+                                class="py-1 text-muted transition-colors hover:text-ink aria-[current]:text-ink"
+                            >
+                                {code}
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+
+            <button
+                type="button"
+                data-theme-toggle
+                class="-mr-1.5 cursor-pointer p-1.5 text-muted transition-colors hover:text-ink"
+            >
+                <span class="to-dark">
+                    <Moon class="size-4.5" aria-hidden="true"/>
+                    <span class="sr-only">{t.toDark[locale]}</span>
+                </span>
+                <span class="to-light">
+                    <Sun class="size-4.5" aria-hidden="true"/>
+                    <span class="sr-only">{t.toLight[locale]}</span>
+                </span>
+            </button>
+        </div>
+    </div>
 </header>
 
 <script>
-    document.addEventListener("astro:page-load", () => {
-        const globalWindow = window as Window & { __headerNavCleanup?: () => void }
-        globalWindow.__headerNavCleanup?.()
+    const STORAGE_KEY = "color-scheme"
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)")
 
-        const nav = document.querySelector<HTMLElement>("header nav[data-nav]")
-        const navItems = Array.from(document.querySelectorAll<HTMLAnchorElement>("header nav a"))
-        const sectionLinks = navItems
-            .map((item) => {
-                const id = item.dataset.section
-                return id ? { id, item } : null
-            })
-            .filter((entry): entry is { id: string; item: HTMLAnchorElement } => Boolean(entry))
-
-        const sections = sectionLinks
-            .map(({ id }) => document.getElementById(id))
-            .filter((section): section is HTMLElement => Boolean(section))
-
-        let activeId = ""
-
-        const setActive = (id: string) => {
-            if (!id || id === activeId) return
-            activeId = id
-
-            sectionLinks.forEach(({ id: sectionId, item }) => {
-                const isActive = sectionId === id
-                item.classList.toggle("text-blue-500", isActive)
-                if (isActive) {
-                    item.setAttribute("aria-current", "true")
-                } else {
-                    item.removeAttribute("aria-current")
-                }
-            })
+    const readStored = () => {
+        try {
+            return localStorage.getItem(STORAGE_KEY)
+        } catch {
+            return null
         }
+    }
 
-        const syncFromHash = () => {
-            const hashId = window.location.hash.replace("#", "")
-            if (!hashId) return
-            if (sections.some((section) => section.id === hashId)) setActive(hashId)
-        }
+    // Two-state toggle over a three-state model: no stored value follows the
+    // system; a value is stored only when it differs from the system scheme.
+    document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+        if (!meta) return
+        const system = systemDark.matches ? "dark" : "light"
+        const rendered = meta.content === "light" || meta.content === "dark" ? meta.content : system
+        const target = rendered === "dark" ? "light" : "dark"
+        const override = target === system ? null : target
 
-        const updateActive = () => {
-            if (!sections.length) return
-            const markerY = window.scrollY + window.innerHeight * 0.5
-            let candidateId = sections[0]?.id ?? ""
-
-            for (const section of sections) {
-                const sectionTop = section.getBoundingClientRect().top + window.scrollY
-                if (markerY >= sectionTop) {
-                    candidateId = section.id
-                } else {
-                    break
-                }
-            }
-
-            const isNearPageBottom =
-                window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
-            if (isNearPageBottom) {
-                candidateId = sections[sections.length - 1]?.id ?? candidateId
-            }
-
-            if (candidateId) setActive(candidateId)
-        }
-
-        const updateScrolled = () => {
-            if (!nav) return
-            if (window.scrollY > 50) {
-                nav.dataset.scrolled = "true"
-            } else {
-                delete nav.dataset.scrolled
-            }
-        }
-
-        let rafId = 0
-        const onScrollOrResize = () => {
-            if (rafId) return
-            rafId = window.requestAnimationFrame(() => {
-                rafId = 0
-                updateActive()
-                updateScrolled()
-            })
-        }
-
-        const onNavClick = (event: Event) => {
-            const currentTarget = event.currentTarget
-            if (!(currentTarget instanceof HTMLAnchorElement)) return
-            const id = currentTarget.dataset.section
-            if (id) setActive(id)
-        }
-
-        sectionLinks.forEach(({ item }) => item.addEventListener("click", onNavClick))
-        window.addEventListener("scroll", onScrollOrResize, { passive: true })
-        window.addEventListener("resize", onScrollOrResize)
-        window.addEventListener("hashchange", syncFromHash)
-
-        updateActive()
-        updateScrolled()
-        syncFromHash()
-
-        globalWindow.__headerNavCleanup = () => {
-            if (rafId) window.cancelAnimationFrame(rafId)
-            window.removeEventListener("scroll", onScrollOrResize)
-            window.removeEventListener("resize", onScrollOrResize)
-            window.removeEventListener("hashchange", syncFromHash)
-            sectionLinks.forEach(({ item }) => item.removeEventListener("click", onNavClick))
+        meta.content = override ?? "light dark"
+        try {
+            if (override) localStorage.setItem(STORAGE_KEY, override)
+            else localStorage.removeItem(STORAGE_KEY)
+        } catch {
+            // The theme still applies for this page view; it just is not remembered.
         }
     })
+
+    window.addEventListener("storage", (event) => {
+        if (meta && event.key === STORAGE_KEY) meta.content = readStored() ?? "light dark"
+    })
+
+    const header = document.querySelector<HTMLElement>("[data-header]")
+    const updateScrolled = () => header?.toggleAttribute("data-scrolled", window.scrollY > 8)
+    window.addEventListener("scroll", updateScrolled, { passive: true })
+    updateScrolled()
+
+    // Scroll-spy: the section crossing the middle of the viewport is the current one.
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-nav] a[data-section]"))
+    const sections = links
+        .map((link) => document.getElementById(link.dataset.section ?? ""))
+        .filter((section): section is HTMLElement => section !== null)
+
+    const setCurrent = (id: string | null) => {
+        for (const link of links) {
+            if (link.dataset.section === id) {
+                if (!link.hasAttribute("aria-current")) {
+                    link.setAttribute("aria-current", "true")
+                    // Keep the current link visible when the nav scrolls sideways on small
+                    // screens. Not scrollIntoView: it would interrupt the page's own smooth scroll.
+                    const nav = link.parentElement
+                    if (nav && nav.scrollWidth > nav.clientWidth) {
+                        nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 })
+                    }
+                }
+            } else {
+                link.removeAttribute("aria-current")
+            }
+        }
+    }
+
+    if (sections.length) {
+        const visible = new Set<string>()
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) visible.add(entry.target.id)
+                    else visible.delete(entry.target.id)
+                }
+                setCurrent(sections.find((section) => visible.has(section.id))?.id ?? null)
+            },
+            { rootMargin: "-50% 0px -50% 0px", threshold: 0 },
+        )
+        sections.forEach((section) => observer.observe(section))
+    }
 </script>
 
 <style>
-    nav[data-nav] {
-        background-color: transparent;
-    }
-
-    nav[data-nav][data-scrolled] {
-        background-color: rgb(255 255 255 / 0.5);
-        box-shadow:
-            0 0 0 1px rgb(255 255 255 / 0.1),
-            0 10px 15px -3px rgb(0 0 0 / 0.1),
-            0 4px 6px -4px rgb(0 0 0 / 0.1);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-    }
-
     .nav-scroll {
         scrollbar-width: none;
     }
-    .nav-scroll::-webkit-scrollbar {
+
+    /* Show only the action that applies to the scheme currently rendered. */
+    .to-light {
         display: none;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        nav[data-nav] {
-            transition: none;
+    @media (prefers-color-scheme: dark) {
+        :global(:root:not(:has(> head > meta[name="color-scheme"][content="light"]))) .to-dark {
+            display: none;
         }
+        :global(:root:not(:has(> head > meta[name="color-scheme"][content="light"]))) .to-light {
+            display: inline;
+        }
+    }
+
+    :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .to-dark {
+        display: none;
+    }
+    :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .to-light {
+        display: inline;
     }
 </style>

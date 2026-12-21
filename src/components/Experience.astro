@@ -1,115 +1,148 @@
 ---
-import ExperienceItem from "@/components/ExperienceItem.astro"
+import ExternalLink from "@/components/ExternalLink.astro"
+import { AOSP_CHANGES } from "@/constants"
+import { formatPeriod, toLocale, type Localized } from "@/i18n"
 
-const EXPERIENCE = [
+const locale = toLocale(Astro.currentLocale)
+
+interface Entry {
+    /** ISO month the role started, e.g. "2023-06". */
+    start: string
+    /** ISO month it ended; `null` while ongoing, omitted for one-off events. */
+    end?: string | null
+    title: Localized
+    company: string
+    link: string
+    description: Localized
+}
+
+const EXPERIENCE: Entry[] = [
     {
-        date: "Jun 2023 — Present",
-        dateTime: "2023-06",
-        title: "Domain Architect",
+        start: "2023-06",
+        end: null,
+        title: { en: "Domain Architect", es: "Domain Architect" },
         company: "Saber.tech",
-        description:
-            "Design and implementation of microservices for a lottery client, replacing a legacy monolithic platform. Focus on scalability, clean architecture and cross-team alignment on domain boundaries.",
         link: "https://saber.tech",
+        description: {
+            en: "Design and implementation of microservices for a lottery client, replacing a legacy monolithic platform. Focus on scalability, clean architecture and cross-team alignment on domain boundaries.",
+            es: "Diseño e implementación de microservicios para un cliente del sector de loterías, en sustitución de una plataforma monolítica heredada. Foco en la escalabilidad, la arquitectura limpia y el alineamiento entre equipos sobre los límites de cada dominio.",
+        },
     },
     {
-        date: "May 2023 — Jun 2023",
-        dateTime: "2023-05",
-        title: "Domain Architect",
+        start: "2023-05",
+        end: "2023-06",
+        title: { en: "Domain Architect", es: "Domain Architect" },
         company: "Ciklum",
-        domain: "ciklum.com",
-        description:
-            "Short promotion window bridging the Senior Software Engineer role and the move to Saber.tech, leading domain decisions for the lottery platform.",
         link: "https://ciklum.com",
+        description: {
+            en: "Short promotion window bridging the Senior Software Engineer role and the move to Saber.tech, leading domain decisions for the lottery platform.",
+            es: "Breve etapa tras la promoción, entre el puesto de Senior Software Engineer y el paso a Saber.tech, liderando las decisiones de dominio de la plataforma de loterías.",
+        },
     },
     {
-        date: "Aug 2020 — May 2023",
-        dateTime: "2020-08",
-        title: "Senior Software Engineer",
+        start: "2020-08",
+        end: "2023-05",
+        title: { en: "Senior Software Engineer", es: "Senior Software Engineer" },
         company: "Ciklum",
-        domain: "ciklum.com",
-        description:
-            "Development of services for a lottery client. Creation of new microservices to enhance the functionality and performance of the platform and to replace a legacy monolithic application.",
         link: "https://ciklum.com",
+        description: {
+            en: "Development of services for a lottery client. Creation of new microservices to enhance the functionality and performance of the platform and to replace a legacy monolithic application.",
+            es: "Desarrollo de servicios para un cliente del sector de loterías. Creación de nuevos microservicios para mejorar la funcionalidad y el rendimiento de la plataforma y sustituir una aplicación monolítica heredada.",
+        },
     },
     {
-        date: "Jul 2019 — Aug 2020",
-        dateTime: "2019-07",
-        title: "Lead Software Engineer",
+        start: "2019-07",
+        end: "2020-08",
+        title: { en: "Lead Software Engineer", es: "Lead Software Engineer" },
         company: "EPAM Systems",
-        domain: "epam.com",
-        description:
-            "Led a team in the creation and maintenance of services generating mortgage and real-estate reports for a major client. Coordinated cross-functional teams on releases, issue resolution and investigations to keep these critical services running smoothly.",
         link: "https://epam.com",
+        description: {
+            en: "Led a team in the creation and maintenance of services generating mortgage and real-estate reports for a major client. Coordinated cross-functional teams on releases, issue resolution and investigations to keep these critical services running smoothly.",
+            es: "Lideré un equipo en la creación y el mantenimiento de servicios que generaban informes hipotecarios e inmobiliarios para un gran cliente. Coordiné equipos multidisciplinares en despliegues, resolución de incidencias e investigaciones para mantener estos servicios críticos funcionando sin problemas.",
+        },
     },
     {
-        date: "Nov 2017 — Jul 2019",
-        dateTime: "2017-11",
-        title: "Senior Software Engineer (Thomas Cook)",
+        start: "2017-11",
+        end: "2019-07",
+        title: { en: "Senior Software Engineer (Thomas Cook)", es: "Senior Software Engineer (Thomas Cook)" },
         company: "Ciklum",
-        domain: "ciklum.com",
-        description:
-            "Development of microservices for Thomas Cook, integrating with Expedia services and maintaining the Apache Solr search engine powering the travel platform.",
         link: "https://ciklum.com",
+        description: {
+            en: "Development of microservices for Thomas Cook, integrating with Expedia services and maintaining the Apache Solr search engine powering the travel platform.",
+            es: "Desarrollo de microservicios para Thomas Cook, con integración con los servicios de Expedia y mantenimiento del motor de búsqueda Apache Solr sobre el que funcionaba la plataforma de viajes.",
+        },
     },
     {
-        date: "Apr 2015 — Nov 2017",
-        dateTime: "2015-04",
-        title: "Technical Consultant",
+        start: "2015-04",
+        end: "2017-11",
+        title: { en: "Technical Consultant", es: "Consultor técnico" },
         company: "Hewlett Packard Enterprise",
-        domain: "hpe.com",
-        description:
-            "Technical consultant focused on RCS and SIP solutions for major telco operators such as Telefónica and Vodafone.",
         link: "https://hpe.com",
+        description: {
+            en: "Technical consultant focused on RCS and SIP solutions for major telco operators such as Telefónica and Vodafone.",
+            es: "Consultor técnico especializado en soluciones RCS y SIP para grandes operadoras de telecomunicaciones como Telefónica y Vodafone.",
+        },
     },
     {
-        date: "Feb 2015",
-        dateTime: "2015-02",
-        title: "HP University — 12th Edition",
+        start: "2015-02",
+        title: { en: "HP University — 12th Edition", es: "HP University — 12.ª edición" },
         company: "Hewlett-Packard",
-        domain: "hp.com",
-        description:
-            "Selected for Hewlett-Packard's intensive training programme for talented young engineers. Assessment covered analytical ability, communication, customer focus, leadership and adaptability.",
         link: "https://www.hp.com/",
+        description: {
+            en: "Selected for Hewlett-Packard's intensive training programme for talented young engineers. Assessment covered analytical ability, communication, customer focus, leadership and adaptability.",
+            es: "Seleccionado para el programa intensivo de formación de Hewlett-Packard para jóvenes ingenieros con talento. La evaluación abarcaba capacidad analítica, comunicación, orientación al cliente, liderazgo y adaptabilidad.",
+        },
     },
     {
-        date: "Mar 2014 — Jul 2015",
-        dateTime: "2014-03",
-        title: "Co-Founder",
+        start: "2014-03",
+        end: "2015-07",
+        title: { en: "Co-Founder", es: "Cofundador" },
         company: "SecureKids",
-        domain: "securekids.es",
-        description:
-            "Co-founded SecureKids, a parental-control application for Android helping parents keep their children safe online. Responsible for the Android app architecture and implementation.",
         link: "https://securekids.es/",
+        description: {
+            en: "Co-founded SecureKids, a parental-control application for Android helping parents keep their children safe online. Responsible for the Android app architecture and implementation.",
+            es: "Cofundé SecureKids, una aplicación de control parental para Android que ayuda a las familias a proteger a sus hijos en internet. Responsable de la arquitectura y la implementación de la aplicación Android.",
+        },
     },
     {
-        date: "Jan 2014",
-        dateTime: "2014-01",
-        title: "Contributor",
+        start: "2014-01",
+        title: { en: "Contributor", es: "Colaborador" },
         company: "Android Open Source Project",
-        domain: "android.com",
-        description:
-            "Accepted contributions to the official Android source code — a long-standing personal highlight and an entry point into the open-source community.",
-        link: "https://android-review.googlesource.com/q/owner:jlcarrasco1990%2540gmail.com+status:merged",
+        link: AOSP_CHANGES,
+        description: {
+            en: "Accepted contributions to the official Android source code — a long-standing personal highlight and an entry point into the open-source community.",
+            es: "Contribuciones aceptadas en el código fuente oficial de Android: un hito personal del que sigo orgulloso y mi puerta de entrada a la comunidad open source.",
+        },
     },
     {
-        date: "Oct 2013 — Dec 2013",
-        dateTime: "2013-10",
-        title: "Android Developer",
+        start: "2013-10",
+        end: "2013-12",
+        title: { en: "Android Developer", es: "Desarrollador Android" },
         company: "Gecor System",
-        domain: "gecorsystem.com",
-        description:
-            "Android development for the 'Málaga Funciona' application and other consumer apps. The company now operates as Gecor System.",
         link: "https://gecorsystem.com/",
+        description: {
+            en: "Android development for the 'Málaga Funciona' application and other consumer apps. The company now operates as Gecor System.",
+            es: "Desarrollo Android de la aplicación «Málaga Funciona» y de otras aplicaciones de consumo. La empresa opera hoy como Gecor System.",
+        },
     },
 ]
 ---
 
-<ol class="relative mt-16">
-  {
-    EXPERIENCE.map((experience) => (
-      <li>
-        <ExperienceItem {...experience} />
-      </li>
-    ))
-  }
+<ol class="divide-y divide-line border-b border-line">
+    {
+        EXPERIENCE.map((entry) => (
+            <li class="grid gap-x-8 gap-y-2 py-7 first:pt-0 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <time datetime={entry.start} class="font-mono text-xs leading-7 text-muted">
+                    {formatPeriod(entry.start, entry.end, locale)}
+                </time>
+                <div>
+                    <h3 class="text-lg font-medium leading-7">{entry.title[locale]}</h3>
+                    <p class="mt-0.5">
+                        <ExternalLink href={entry.link}>{entry.company}</ExternalLink>
+                    </p>
+                    <p class="mt-3 leading-relaxed text-muted text-pretty">{entry.description[locale]}</p>
+                </div>
+            </li>
+        ))
+    }
 </ol>

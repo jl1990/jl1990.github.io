@@ -1,50 +1,73 @@
 ---
-const personalImageAlt = "Portrait of Juan Luis Carrasco"
+import ExternalLink from "@/components/ExternalLink.astro"
+import { AOSP_CHANGES } from "@/constants"
+import { toLocale, type Localized } from "@/i18n"
+
+const locale = toLocale(Astro.currentLocale)
+
+const PORTRAIT_ALT: Localized = { en: "Portrait of Juan Luis Carrasco", es: "Retrato de Juan Luis Carrasco" }
 ---
 
-<article class="flex flex-col items-center justify-center gap-8 text-gray-300 md:flex-row">
-    <div class="[&>p]:mb-4 [&_strong]:text-yellow-100 [&_strong]:font-normal [&_strong]:font-mono text-pretty order-2 md:order-1">
-        <p>
-            I am <strong>Juan Luis Carrasco Merchán</strong>. From an early age I've been deeply
-            interested in technology &mdash; a passion that has shaped both my personal and
-            professional journey. I started out writing BASIC as a kid and never really stopped.
-        </p>
-        <p>
-            I have extensive experience in <strong>software development and system architecture</strong>,
-            with a strong emphasis on agile methodologies, scalability and clean design. I currently
-            work as a Domain Architect, helping replace legacy monoliths with well-bounded services.
-        </p>
-        <p>
-            I'm an active supporter of the open-source community and I'm honoured to be a contributor
-            to the official
-            <a
-                href="https://android-review.googlesource.com/q/owner:jlcarrasco1990%2540gmail.com+status:merged"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-sm focus:outline-none focus-visible:ring focus-visible:ring-yellow-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-            >
-                <strong class="hover:text-yellow-500">Android source code</strong></a>.
-        </p>
-        <p>
-            I also co-founded
-            <a
-                href="https://securekids.es"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-sm focus:outline-none focus-visible:ring focus-visible:ring-yellow-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-            >
-                <strong class="hover:text-yellow-500">SecureKids</strong></a>,
-            a parental-control application built to help families keep their children safe on the internet.
-        </p>
+<article class="flex flex-col gap-10 sm:flex-row sm:items-start">
+    <div class="space-y-5 text-lg leading-relaxed text-muted text-pretty [&_strong]:font-normal [&_strong]:text-ink">
+        {
+            locale === "es" ? (
+                <>
+                    <p>
+                        Soy <strong>Juan Luis Carrasco Merchán</strong>, Juanlu para casi todo el mundo. La
+                        tecnología me interesa desde pequeño: empecé escribiendo BASIC de niño y ya no lo dejé.
+                    </p>
+                    <p>
+                        Tengo una amplia experiencia en <strong>desarrollo de software y arquitectura de
+                        sistemas</strong>, con especial atención a las metodologías ágiles, la escalabilidad y el
+                        diseño limpio. Hoy trabajo como Domain Architect, ayudando a sustituir monolitos heredados
+                        por servicios bien delimitados.
+                    </p>
+                    <p>
+                        Apoyo activamente a la comunidad open source y tengo el honor de haber contribuido al{" "}
+                        <ExternalLink href={AOSP_CHANGES} class="link text-ink">código fuente oficial de Android</ExternalLink>.
+                    </p>
+                    <p>
+                        También cofundé{" "}
+                        <ExternalLink href="https://securekids.es" class="link text-ink">SecureKids</ExternalLink>,
+                        una aplicación de control parental creada para ayudar a las familias a proteger a sus
+                        hijos en internet.
+                    </p>
+                </>
+            ) : (
+                <>
+                    <p>
+                        I am <strong>Juan Luis Carrasco Merchán</strong>, Juanlu to almost everyone. Technology
+                        has interested me since I was a kid: I started out writing BASIC and never really stopped.
+                    </p>
+                    <p>
+                        I have extensive experience in <strong>software development and system
+                        architecture</strong>, with a strong emphasis on agile methodologies, scalability and
+                        clean design. I currently work as a Domain Architect, helping replace legacy monoliths
+                        with well-bounded services.
+                    </p>
+                    <p>
+                        I'm an active supporter of the open-source community and I'm honoured to be a
+                        contributor to the official{" "}
+                        <ExternalLink href={AOSP_CHANGES} class="link text-ink">Android source code</ExternalLink>.
+                    </p>
+                    <p>
+                        I also co-founded{" "}
+                        <ExternalLink href="https://securekids.es" class="link text-ink">SecureKids</ExternalLink>,
+                        a parental-control application built to help families keep their children safe on the
+                        internet.
+                    </p>
+                </>
+            )
+        }
     </div>
     <img
         loading="lazy"
         decoding="async"
-        width="256"
-        height="256"
+        width="200"
+        height="200"
         src="/me.webp"
-        alt={personalImageAlt}
-        class="order-1 object-cover w-64 h-64 p-1 md:order-2 rotate-3 lg:p-2 aspect-square rounded-2xl bg-yellow-500/5 ring-1 ring-white/20"
-        style="object-position: 50% 50%"
+        alt={PORTRAIT_ALT[locale]}
+        class="order-first size-40 shrink-0 rounded-sm object-cover sm:order-last sm:size-44"
     />
 </article>

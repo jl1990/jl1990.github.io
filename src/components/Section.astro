@@ -1,0 +1,23 @@
+---
+interface Props {
+    id: string
+    /** Two-digit ordinal shown beside the title, e.g. "01". */
+    index: string
+    title: string
+}
+
+const { id, index, title } = Astro.props
+---
+
+<section id={id} tabindex="-1" aria-labelledby={`${id}-title`} class="border-t border-line py-14 md:py-20">
+    <div class="grid gap-x-10 gap-y-8 md:grid-cols-[11rem_minmax(0,1fr)]">
+        <h2 id={`${id}-title`} class="label-mono md:sticky md:top-24 md:self-start">
+            <span aria-hidden="true" class="text-accent">{index}</span>
+            <span aria-hidden="true" class="px-1 text-line">/</span>
+            {title}
+        </h2>
+        <div class="min-w-0">
+            <slot/>
+        </div>
+    </div>
+</section>

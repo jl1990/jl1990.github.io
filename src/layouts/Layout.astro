@@ -5,25 +5,31 @@ import "../styles/global.css"
 import Header from "@/components/Header.astro"
 import Footer from "@/components/Footer.astro"
 import { EMAIL, GITHUB, LINKEDIN } from "@/constants"
-import { ClientRouter } from "astro:transitions"
+import { LOCALES, homePath, toLocale, type Localized } from "@/i18n"
 
 interface Props {
     title: string
     description: string
     image?: string
+    /** Set on pages that exist in every locale, to emit hreflang alternates. */
+    translated?: boolean
 }
 
-const { description, title, image = "/avatar.webp" } = Astro.props
+const { description, title, image = "/avatar.webp", translated = false } = Astro.props
 
+const locale = toLocale(Astro.currentLocale)
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 const ogImage = new URL(image, Astro.site).toString()
+
+const OG_LOCALE: Localized = { en: "en_US", es: "es_ES" }
+const SKIP: Localized = { en: "Skip to content", es: "Saltar al contenido" }
 
 const personLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Juan Luis Carrasco",
     jobTitle: "Domain Architect",
-    url: Astro.site?.toString(),
+    url: new URL(homePath(locale), Astro.site).toString(),
     image: ogImage,
     email: `mailto:${EMAIL}`,
     address: {
@@ -64,24 +70,49 @@ const personLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <!-- The theme toggle overrides the system scheme by rewriting this meta; see global.css. -->
+    <meta name="color-scheme" content="light dark"/>
+    <script is:inline>
+        try {
+            document.querySelector('meta[name="color-scheme"]').content =
+                localStorage.getItem("color-scheme") ?? "light dark"
+        } catch {}
+    </script>
     <meta name="generator" content={Astro.generator}/>
     <meta name="description" content={description}/>
-    <meta name="theme-color" content="#030712"/>
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)"/>
+    <meta name="theme-color" content="#0d0d0e" media="(prefers-color-scheme: dark)"/>
     <meta name="author" content="Juan Luis Carrasco"/>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
     <link rel="canonical" href={canonicalURL}/>
+    {
+        translated && (
+            <>
+                {LOCALES.map((code) => (
+                    <link rel="alternate" hreflang={code} href={new URL(homePath(code), Astro.site)}/>
+                ))}
+                <link rel="alternate" hreflang="x-default" href={new URL(homePath("en"), Astro.site)}/>
+            </>
+        )
+    }
 
     <meta property="og:type" content="profile"/>
     <meta property="og:title" content={title}/>
     <meta property="og:description" content={description}/>
     <meta property="og:url" content={canonicalURL}/>
     <meta property="og:image" content={ogImage}/>
-    <meta property="og:locale" content="en_US"/>
+    <meta property="og:locale" content={OG_LOCALE[locale]}/>
+    {
+        translated &&
+            LOCALES.filter((code) => code !== locale).map((code) => (
+                <meta property="og:locale:alternate" content={OG_LOCALE[code]}/>
+            ))
+    }
     <meta property="og:site_name" content="Juan Luis Carrasco"/>
 
     <meta name="twitter:card" content="summary"/>
@@ -91,83 +122,17 @@ const personLd = {
 
     <title>{title}</title>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(personLd)}/>
-    <ClientRouter/>
 </head>
 
-<body class="relative antialiased text-white/90">
+<body class="flex min-h-dvh flex-col font-sans antialiased">
 <a
     href="#main-content"
-    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-gray-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white focus:ring focus:ring-yellow-500/80 focus:ring-offset-2 focus:ring-offset-gray-950"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-bg"
 >
-    Skip to content
+    {SKIP[locale]}
 </a>
-<div
-    aria-hidden="true"
-    class="absolute top-0 bottom-0 z-[-2] min-h-screen w-full bg-gray-950 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"
-></div>
-<Header/>
+<Header translated={translated}/>
 <slot/>
 <Footer/>
-<style is:global>
-    :root {
-        color-scheme: dark;
-    }
-
-    html {
-        font-family: "Onest Variable", system-ui, sans-serif;
-        scroll-behavior: smooth;
-        scroll-padding-top: 5rem;
-    }
-
-    body {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        overscroll-behavior: none;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        html {
-            scroll-behavior: auto;
-        }
-    }
-
-    @media print {
-        :root {
-            color-scheme: light;
-        }
-        body {
-            color: #000 !important;
-            background: #fff !important;
-        }
-        body > div[aria-hidden="true"],
-        header,
-        footer {
-            display: none !important;
-        }
-        main {
-            padding: 0 !important;
-        }
-        a {
-            color: #000 !important;
-            text-decoration: underline;
-        }
-        h1, h2, h3, h4 {
-            color: #000 !important;
-            break-after: avoid;
-        }
-        .text-white, .text-white\/90, .text-gray-300, .text-gray-200,
-        .text-yellow-400, .text-yellow-200, .text-yellow-200\/80 {
-            color: #000 !important;
-        }
-        .border-white\/10, .bg-white\/5, .bg-gray-800\/60, .bg-gray-800 {
-            background: transparent !important;
-            border-color: #ccc !important;
-        }
-        section {
-            break-inside: avoid;
-        }
-    }
-</style>
 </body>
 </html>

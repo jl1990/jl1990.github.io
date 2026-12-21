@@ -1,17 +1,27 @@
 ---
-const EDUCATION = [
+import ExternalLink from "@/components/ExternalLink.astro"
+import { formatPeriod, toLocale, type Localized } from "@/i18n"
+
+const locale = toLocale(Astro.currentLocale)
+
+const EDUCATION: { institution: string; degree: Localized; start: string; end?: string; link: string }[] = [
     {
         institution: "Universidad de Málaga",
-        degree: "Bachelor's Degree — Computer Science Engineering",
-        period: "2008 — 2014",
-        dateTime: "2008",
+        degree: {
+            en: "Bachelor's Degree — Computer Science Engineering",
+            es: "Ingeniería Informática",
+        },
+        start: "2008",
+        end: "2014",
         link: "https://www.uma.es/",
     },
     {
         institution: "Universidad Francisco de Vitoria",
-        degree: "Capacitación Tecnológica y Habilidades Profesionales",
-        period: "2015",
-        dateTime: "2015",
+        degree: {
+            en: "Capacitación Tecnológica y Habilidades Profesionales",
+            es: "Capacitación Tecnológica y Habilidades Profesionales",
+        },
+        start: "2015",
         link: "https://www.ufv.es/",
     },
 ]
@@ -23,51 +33,39 @@ const CERTIFICATIONS = [
         link: "https://verify.skilljar.com/c/hd7i5m28cssu",
     },
 ]
+
+const CERTIFICATION: Localized = { en: "Certification", es: "Certificación" }
 ---
 
-<div class="mt-10 space-y-6">
-    <ul class="grid gap-4 md:grid-cols-2">
-        {
-            EDUCATION.map((item) => (
-                <li class="rounded-2xl border border-white/10 bg-white/5 p-5">
-                    <h3 class="text-lg font-semibold text-yellow-400">{item.degree}</h3>
-                    <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="text-white hover:text-yellow-200 rounded-sm focus:outline-none focus-visible:ring focus-visible:ring-yellow-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-                    >
-                        {item.institution}
-                    </a>
-                    <time datetime={item.dateTime} class="block mt-1 text-sm text-white/70">
-                        {item.period}
-                    </time>
-                </li>
-            ))
-        }
-    </ul>
-
-    <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
-        <h3 class="mb-2 text-sm font-semibold uppercase tracking-wider text-yellow-200/80">
-            Certifications
-        </h3>
-        <ul class="flex flex-wrap gap-2">
-            {
-                CERTIFICATIONS.map((cert) => (
-                    <li>
-                        <a
-                            href={cert.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-gray-800/60 px-3 py-1 text-sm text-gray-200 transition hover:border-yellow-400/40 hover:bg-gray-700/60 focus:outline-none focus-visible:ring focus-visible:ring-yellow-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-                        >
-                            <span class="text-white">{cert.name}</span>
-                            <span class="text-white/60">· {cert.issuer}</span>
-                            <span aria-hidden="true" class="text-white/40">↗</span>
-                        </a>
-                    </li>
-                ))
-            }
-        </ul>
-    </div>
-</div>
+<ul class="divide-y divide-line border-b border-line">
+    {
+        EDUCATION.map((item) => (
+            <li class="grid gap-x-8 gap-y-2 py-7 first:pt-0 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <time datetime={item.start} class="font-mono text-xs leading-7 text-muted">
+                    {formatPeriod(item.start, item.end, locale)}
+                </time>
+                <div>
+                    <h3 class="text-lg font-medium leading-7">{item.degree[locale]}</h3>
+                    <p class="mt-0.5">
+                        <ExternalLink href={item.link}>{item.institution}</ExternalLink>
+                    </p>
+                </div>
+            </li>
+        ))
+    }
+    {
+        CERTIFICATIONS.map((cert) => (
+            <li class="grid gap-x-8 gap-y-2 py-7 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <p class="font-mono text-xs leading-7 text-muted">{CERTIFICATION[locale]}</p>
+                <div>
+                    <h3 class="text-lg font-medium leading-7">
+                        <ExternalLink href={cert.link}>
+                            {cert.name}<span aria-hidden="true" class="pl-1 text-muted">↗</span>
+                        </ExternalLink>
+                    </h3>
+                    <p class="mt-0.5 text-muted">{cert.issuer}</p>
+                </div>
+            </li>
+        ))
+    }
+</ul>

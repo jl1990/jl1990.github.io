@@ -1,43 +1,57 @@
 ---
-const GROUPS: { label: string; items: string[] }[] = [
+import { toLocale, type Localized } from "@/i18n"
+
+const locale = toLocale(Astro.currentLocale)
+
+const GROUPS: { label: Localized; items: (string | Localized)[] }[] = [
     {
-        label: "Languages & Platforms",
+        label: { en: "Languages & platforms", es: "Lenguajes y plataformas" },
         items: ["Java", "JVM", "Python"],
     },
     {
-        label: "Architecture",
-        items: ["Domain-Driven Design", "Microservices", "Clean Architecture", "Scalability"],
+        label: { en: "Architecture", es: "Arquitectura" },
+        items: [
+            "Domain-Driven Design",
+            { en: "Microservices", es: "Microservicios" },
+            "Clean Architecture",
+            { en: "Scalability", es: "Escalabilidad" },
+        ],
     },
     {
-        label: "Frameworks & Tools",
+        label: { en: "Frameworks & tools", es: "Frameworks y herramientas" },
         items: ["Spring", "MongoDB", "Apache Solr", "Git"],
     },
     {
-        label: "Others",
+        label: { en: "Others", es: "Otros" },
         items: ["AWS", "Terraform", "Kafka", "PyTorch", "TensorFlow", "Keras"],
     },
     {
-        label: "Ways of working",
-        items: ["Agile", "Mentoring", "Cross-functional leadership"],
+        label: { en: "Ways of working", es: "Formas de trabajar" },
+        items: [
+            "Agile",
+            { en: "Mentoring", es: "Mentoría" },
+            { en: "Cross-functional leadership", es: "Liderazgo transversal" },
+        ],
     },
 ]
 ---
 
-<div class="mt-10 grid gap-6 md:grid-cols-2">
+<dl class="divide-y divide-line border-b border-line">
     {
         GROUPS.map((group) => (
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
-                <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-yellow-200/80">
-                    {group.label}
-                </h3>
-                <ul class="flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                        <li class="rounded-full border border-white/10 bg-gray-800/60 px-3 py-1 text-sm text-gray-200">
-                            {item}
-                        </li>
-                    ))}
-                </ul>
+            <div class="grid gap-x-8 gap-y-2 py-5 first:pt-0 sm:grid-cols-[13rem_minmax(0,1fr)]">
+                <dt class="text-muted">{group.label[locale]}</dt>
+                <dd>
+                    <ul class="flex flex-wrap gap-x-2 gap-y-1">
+                        {group.items.map((item, index) => (
+                            <li class="flex gap-x-2">
+                                {index > 0 && <span aria-hidden="true" class="text-line">/</span>}
+                                {typeof item === "string" ? item : item[locale]}
+                            </li>
+                        ))}
+                    </ul>
+                </dd>
             </div>
         ))
     }
-</div>
+</dl>

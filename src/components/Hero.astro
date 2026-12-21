@@ -1,60 +1,75 @@
 ---
-import Badge from "@/components/Badge.astro"
-import SocialPill from "@/components/SocialPill.astro"
+import ExternalLink from "@/components/ExternalLink.astro"
 import GithubIcon from "@/components/icons/GitHub.astro"
 import LinkedInIcon from "@/components/icons/LinkedIn.astro"
 import MailIcon from "@/components/icons/Mail.astro"
-import MapPinIcon from "@/components/icons/MapPin.astro"
 import { EMAIL, GITHUB, LINKEDIN } from "@/constants"
+import { toLocale, type Localized } from "@/i18n"
 
-const personalImageAlt = "Portrait of Juan Luis Carrasco"
+const locale = toLocale(Astro.currentLocale)
 const yearsOfExperience = new Date().getFullYear() - 2013
+
+const t = {
+    portraitAlt: { en: "Portrait of Juan Luis Carrasco", es: "Retrato de Juan Luis Carrasco" },
+    role: { en: "Domain Architect", es: "Domain Architect" },
+    location: { en: "Málaga, Spain", es: "Málaga, España" },
+    contactNav: { en: "Contact", es: "Contacto" },
+    email: { en: "Email me", es: "Escríbeme" },
+} satisfies Record<string, Localized>
 ---
 
-<div class="max-w-xl">
-    <img
-        width="64"
-        height="64"
-        decoding="async"
-        fetchpriority="high"
-        class="rounded-full shadow-lg size-16 mb-4"
-        src="/avatar.webp"
-        alt={personalImageAlt}
-    />
-    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl text-white">
-        Hi, I am Juanlu
-    </h1>
-    <div class="mt-4 flex flex-wrap items-center gap-3">
-        <Badge>
-            <span class="inline-flex items-center gap-1.5">
-                <MapPinIcon class="size-3.5"/>
-                Málaga, Spain
-            </span>
-        </Badge>
+<div class="pb-16 pt-14 md:pb-24 md:pt-24">
+    <div class="flex items-center gap-3">
+        <img
+            width="40"
+            height="40"
+            decoding="async"
+            fetchpriority="high"
+            class="size-10 rounded-full"
+            src="/avatar.webp"
+            alt={t.portraitAlt[locale]}
+        />
+        <p class="label-mono">
+            {t.role[locale]}
+            <span aria-hidden="true" class="px-1 text-line">/</span>
+            {t.location[locale]}
+        </p>
     </div>
-    <p class="mt-6 text-xl [&_strong]:text-yellow-200 [&_strong]:font-semibold text-gray-300">
-        {yearsOfExperience}+ years of experience in <strong>computer engineering</strong>.
-        Currently working as Domain Architect at
-        <a
-            href="https://saber.tech/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="rounded-sm focus:outline-none focus-visible:ring focus-visible:ring-yellow-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-        ><strong class="hover:text-yellow-500">Saber.tech</strong></a>,
-        designing scalable services and replacing legacy monoliths with cleanly bounded domains.
+
+    <h1 class="mt-8 text-5xl font-semibold leading-[1.02] tracking-tighter text-balance sm:text-7xl md:text-8xl">
+        Juan Luis Carrasco
+    </h1>
+
+    <p class="mt-8 max-w-2xl text-xl leading-relaxed text-muted text-pretty md:text-2xl md:leading-relaxed">
+        {
+            locale === "es" ? (
+                <>
+                    Diseño <span class="text-ink">servicios escalables</span> y sustituyo monolitos heredados
+                    por dominios bien delimitados. Más de {yearsOfExperience} años en ingeniería de software;
+                    ahora en <ExternalLink href="https://saber.tech/" class="link text-ink">Saber.tech</ExternalLink>.
+                </>
+            ) : (
+                <>
+                    I design <span class="text-ink">scalable services</span> and replace legacy monoliths
+                    with cleanly bounded domains. {yearsOfExperience}+ years in software engineering,
+                    currently at <ExternalLink href="https://saber.tech/" class="link text-ink">Saber.tech</ExternalLink>.
+                </>
+            )
+        }
     </p>
-    <nav aria-label="Primary contact" class="flex flex-wrap gap-4 mt-8">
-        <SocialPill href={LINKEDIN}>
-            <LinkedInIcon class="size-4"/>
+
+    <nav aria-label={t.contactNav[locale]} class="no-print mt-10 flex flex-wrap gap-x-7 gap-y-3 text-base">
+        <ExternalLink href={LINKEDIN} class="link inline-flex items-center gap-2">
+            <LinkedInIcon class="size-4" aria-hidden="true"/>
             LinkedIn
-        </SocialPill>
-        <SocialPill href={GITHUB}>
-            <GithubIcon class="size-4"/>
+        </ExternalLink>
+        <ExternalLink href={GITHUB} class="link inline-flex items-center gap-2">
+            <GithubIcon class="size-4" aria-hidden="true"/>
             GitHub
-        </SocialPill>
-        <SocialPill href={'mailto:' + EMAIL}>
-            <MailIcon class="size-4"/>
-            Contact me
-        </SocialPill>
+        </ExternalLink>
+        <a href={"mailto:" + EMAIL} class="link inline-flex items-center gap-2">
+            <MailIcon class="size-4" aria-hidden="true"/>
+            {t.email[locale]}
+        </a>
     </nav>
 </div>

@@ -1,25 +1,42 @@
 ---
-import { EMAIL } from "@/constants"
+import ExternalLink from "@/components/ExternalLink.astro"
+import { EMAIL, GITHUB, LINKEDIN } from "@/constants"
+import { toLocale, type Localized } from "@/i18n"
 
+const locale = toLocale(Astro.currentLocale)
 const currentYear = new Date().getFullYear()
+
+const t = {
+    label: { en: "Contact", es: "Contacto" },
+    heading: { en: "Let's talk.", es: "Hablemos." },
+    body: {
+        en: "The quickest way to reach me is by email or on LinkedIn.",
+        es: "La forma más rápida de contactar conmigo es por correo o por LinkedIn.",
+    },
+    email: { en: "Send me an email", es: "Envíame un correo" },
+    footerNav: { en: "Footer", es: "Pie de página" },
+} satisfies Record<string, Localized>
 ---
 
-<footer class="mt-16 mb-10 w-full mx-auto container lg:max-w-4xl md:max-w-2xl px-4 opacity-80">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 py-4">
-        <span class="text-sm text-zinc-200/90">
-            {currentYear} &mdash; Juan Luis Carrasco
-        </span>
-        <ul class="flex flex-wrap items-center gap-4 text-sm font-medium text-white/90">
-            <li><a href="/#about-me" class="hover:underline">About</a></li>
-            <li>
-                <a
-                    id="contact"
-                    href={'mailto:' + EMAIL}
-                    class="hover:underline rounded-sm focus:outline-none focus-visible:ring focus-visible:ring-yellow-500/80 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-                >
-                    Contact
-                </a>
-            </li>
-        </ul>
+<footer class="mt-auto border-t border-line">
+    <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8 md:py-20">
+        <div id="contact" class="grid gap-x-10 gap-y-8 md:grid-cols-[11rem_minmax(0,1fr)]">
+            <h2 class="label-mono">{t.label[locale]}</h2>
+            <div>
+                <p class="text-4xl font-semibold tracking-tighter sm:text-5xl">{t.heading[locale]}</p>
+                <p class="mt-4 max-w-md text-lg text-muted text-pretty">{t.body[locale]}</p>
+                <p class="mt-6 text-lg">
+                    <a href={"mailto:" + EMAIL} class="link">{t.email[locale]} <span aria-hidden="true">&rarr;</span></a>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 font-mono text-xs text-muted">
+            <p>© {currentYear} Juan Luis Carrasco</p>
+            <nav aria-label={t.footerNav[locale]} class="flex gap-6">
+                <ExternalLink href={LINKEDIN}>LinkedIn</ExternalLink>
+                <ExternalLink href={GITHUB}>GitHub</ExternalLink>
+            </nav>
+        </div>
     </div>
 </footer>

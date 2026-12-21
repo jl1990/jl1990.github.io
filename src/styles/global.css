@@ -1,1 +1,126 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens. Colours are declared once with light-dark(), so they follow
+ * the `color-scheme` property: the system preference by default, or the
+ * override the theme toggle writes into <meta name="color-scheme">.
+ */
+:root {
+    color-scheme: light dark;
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+    }
+
+    --bg: light-dark(#faf9f6, #0d0d0e);
+    --surface: light-dark(#f0eee8, #17171a);
+    --ink: light-dark(#191918, #eeede9);
+    --muted: light-dark(#5c5b57, #a5a49e);
+    --line: light-dark(#dcd9d0, #2b2b2f);
+    --accent: light-dark(#a3440a, #f5b83d);
+}
+
+@theme inline {
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-accent: var(--accent);
+
+    --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+    }
+
+    body {
+        background-color: var(--bg);
+        color: var(--ink);
+    }
+
+    ::selection {
+        background-color: var(--accent);
+        color: var(--bg);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
+    /* Sections are focus targets for in-page links; they need no ring. */
+    section:focus-visible {
+        outline: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
+            animation: none !important;
+        }
+    }
+}
+
+@utility link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition:
+        color 150ms,
+        text-decoration-color 150ms;
+
+    &:hover {
+        color: var(--accent);
+        text-decoration-color: var(--accent);
+    }
+}
+
+@utility label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+@media print {
+    :root {
+        color-scheme: light !important;
+    }
+
+    header,
+    footer nav,
+    .no-print {
+        display: none !important;
+    }
+
+    section {
+        break-inside: avoid-page;
+    }
+
+    h1,
+    h2,
+    h3 {
+        break-after: avoid;
+    }
+}
